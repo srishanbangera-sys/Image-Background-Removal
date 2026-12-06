@@ -1,9 +1,6 @@
 import argparse
 from pathlib import Path
 
-from rembg import remove
-from PIL import Image
-
 
 def main():
     parser = argparse.ArgumentParser(description="Remove an image background.")
@@ -13,6 +10,12 @@ def main():
 
     if args.input.resolve() == args.output.resolve():
         parser.error("Input and output must be different files.")
+    try:
+        from rembg import remove
+        from PIL import Image
+    except ImportError as exc:
+        parser.exit(1, f"Could not load the image-processing dependencies: {exc}\n")
+
     try:
         with Image.open(args.input) as image:
             output = remove(image)
