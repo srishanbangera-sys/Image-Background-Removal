@@ -8,7 +8,15 @@ def main():
     parser.add_argument("output", nargs="?", type=Path, default=Path("output.png"))
     args = parser.parse_args()
 
-    if args.input.resolve() == args.output.resolve():
+    same_file = args.input.resolve() == args.output.resolve()
+    if not same_file:
+        try:
+            same_file = args.input.samefile(args.output)
+        except FileNotFoundError:
+            pass  # A new output file is allowed.
+        except OSError as exc:
+            parser.exit(1, f"Could not compare input and output paths: {exc}\n")
+    if same_file:
         parser.error("Input and output must be different files.")
     try:
         from rembg import remove
