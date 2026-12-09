@@ -20,13 +20,13 @@ def main():
         parser.error("Input and output must be different files.")
     try:
         from rembg import remove
-        from PIL import Image
+        from PIL import Image, ImageOps
     except ImportError as exc:
         parser.exit(1, f"Could not load the image-processing dependencies: {exc}\n")
 
     try:
         with Image.open(args.input) as image:
-            output = remove(image)
+            output = remove(ImageOps.exif_transpose(image))
             output.save(args.output)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"Could not process image: {exc}\n")
