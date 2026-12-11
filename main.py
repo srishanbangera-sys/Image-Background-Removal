@@ -1,5 +1,19 @@
 import argparse
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+
+def save_image(output, destination):
+    """Encode to a sibling temp file before replacing the destination."""
+    with NamedTemporaryFile(
+        dir=destination.parent, suffix=destination.suffix, delete=False
+    ) as temp_file:
+        temp_path = Path(temp_file.name)
+    try:
+        output.save(temp_path)
+        temp_path.replace(destination)
+    finally:
+        temp_path.unlink(missing_ok=True)
 
 
 def main():
@@ -27,7 +41,7 @@ def main():
     try:
         with Image.open(args.input) as image:
             output = remove(ImageOps.exif_transpose(image))
-            output.save(args.output)
+            save_image(output, args.output.resolve())
     except (OSError, ValueError) as exc:
         parser.exit(1, f"Could not process image: {exc}\n")
 
