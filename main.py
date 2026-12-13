@@ -18,7 +18,7 @@ def save_image(output, destination):
 
 def main():
     parser = argparse.ArgumentParser(description="Remove an image background.")
-    parser.add_argument("input", nargs="?", type=Path, default=Path("weeknd.webp"))
+    parser.add_argument("input", nargs="?", type=Path, default=Path(__file__).resolve().with_name("weeknd.webp"))
     parser.add_argument("output", nargs="?", type=Path, default=Path("output.png"))
     args = parser.parse_args()
 
