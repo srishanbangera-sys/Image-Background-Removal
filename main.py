@@ -42,6 +42,8 @@ def main():
         with Image.open(args.input) as image:
             output = remove(ImageOps.exif_transpose(image))
             save_image(output, args.output.resolve())
+    except Image.DecompressionBombError:
+        parser.exit(1, "The image is too large to process safely. Try a smaller image.\n")
     except (OSError, ValueError) as exc:
         parser.exit(1, f"Could not process image: {exc}\n")
 
