@@ -38,10 +38,15 @@ def main():
     except ImportError as exc:
         parser.exit(1, f"Could not load the image-processing dependencies: {exc}\n")
 
+    destination = args.output.resolve()
+    image_format = Image.registered_extensions().get(destination.suffix.lower())
+    if image_format not in Image.SAVE:
+        parser.error("Output must have a supported image extension (for example, .png).")
+
     try:
         with Image.open(args.input) as image:
             output = remove(ImageOps.exif_transpose(image))
-            save_image(output, args.output.resolve())
+            save_image(output, destination)
     except Image.DecompressionBombError:
         parser.exit(1, "The image is too large to process safely. Try a smaller image.\n")
     except (OSError, ValueError) as exc:
