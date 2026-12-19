@@ -22,6 +22,10 @@ def main():
     parser.add_argument("output", nargs="?", type=Path, default=Path("output.png"))
     args = parser.parse_args()
 
+    destination = args.output.resolve()
+    if not destination.parent.is_dir():
+        parser.error(f"Output directory does not exist or is not a directory: {destination.parent}")
+
     same_file = args.input.resolve() == args.output.resolve()
     if not same_file:
         try:
@@ -38,7 +42,6 @@ def main():
     except ImportError as exc:
         parser.exit(1, f"Could not load the image-processing dependencies: {exc}\n")
 
-    destination = args.output.resolve()
     image_format = Image.registered_extensions().get(destination.suffix.lower())
     if image_format not in Image.SAVE:
         parser.error("Output must have a supported image extension (for example, .png).")
