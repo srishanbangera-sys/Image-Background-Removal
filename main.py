@@ -26,6 +26,9 @@ def main():
     if not destination.parent.is_dir():
         parser.error(f"Output directory does not exist or is not a directory: {destination.parent}")
 
+    if destination.is_dir():
+        parser.error(f"Output path is a directory, not an image file: {destination}")
+
     same_file = args.input.resolve() == args.output.resolve()
     if not same_file:
         try:
