@@ -22,6 +22,9 @@ def main():
     parser.add_argument("output", nargs="?", type=Path, default=Path("output.png"))
     args = parser.parse_args()
 
+    if not args.input.is_file():
+        parser.error(f"Input path does not exist or is not an image file: {args.input}")
+
     destination = args.output.resolve()
     if not destination.parent.is_dir():
         parser.error(f"Output directory does not exist or is not a directory: {destination.parent}")
